@@ -2,6 +2,7 @@
 
 # Copyright (C) 2018 Harsh 'MSF Jarvis' Shandilya
 # Copyright (C) 2018 Akhil Narang
+# Copyright (C) 2026 Aryan Biswas
 # SPDX-License-Identifier: GPL-3.0-only
 
 # Script to setup an AOSP Build environment on Ubuntu and Linux Mint
@@ -84,9 +85,13 @@ fi
 
 if [[ "$(command -v make)" ]]; then
     makeversion="$(make -v | awk 'NR == 1 {print $3}')"
-    if [[ ${makeversion} != "${LATEST_MAKE_VERSION}" ]]; then
+    # Only build make from source on releases that ship an older one; newer
+    # releases (e.g. Ubuntu 25.10+ with make 4.4) should not be downgraded.
+    if ! printf '%s\n' "${LATEST_MAKE_VERSION}" "${makeversion}" | sort -V -C; then
         echo "Installing make ${LATEST_MAKE_VERSION} instead of ${makeversion}"
         bash "$(dirname "$0")"/make.sh "${LATEST_MAKE_VERSION}"
+    else
+        echo "make ${makeversion} is new enough, skipping make.sh"
     fi
 fi
 
